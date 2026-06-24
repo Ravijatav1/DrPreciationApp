@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Prescription App</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f2f5;min-height:100vh}
+.app{padding:12px;max-width:480px;margin:0 auto}
+h1{font-size:18px;font-weight:600;color:#1a7a5e;text-align:center;padding:14px 0 10px}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.section-title{font-size:15px;font-weight:600;color:#222;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.field-label{font-size:12px;color:#666;margin-bottom:4px;display:block}
+.field-row{margin-bottom:10px}
+input,select,textarea{width:100%;padding:8px 10px;font-size:13px;border:1px solid #d0d0d0;border-radius:8px;background:#fafafa;color:#222;font-family:Arial,sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#1a7a5e;background:#fff}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+.field-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.vitals-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.vital-box{background:#f4faf8;border:1px solid #c8e6dc;border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px}
+.vital-icon{font-size:20px}
+.vital-inner label{font-size:11px;color:#666;display:block}
+.vital-inner input{border:none;background:transparent;padding:2px 0;font-size:13px;font-weight:600;width:100%;margin-top:2px}
+.vital-inner input:focus{border:none;background:transparent}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.btn{padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #ccc;background:#f0f0f0;color:#333;flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{opacity:0.88}
+.btn-primary{background:#1a7a5e;border-color:#1a7a5e;color:#fff}
+.btn-pdf{background:#c0390b;border-color:#c0390b;color:#fff}
+.tab-bar{display:flex;gap:4px;margin-bottom:12px;background:#e8e8e8;border-radius:10px;padding:4px}
+.tab{flex:1;text-align:center;padding:8px;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;color:#777;border:none;background:transparent}
+.tab.active{background:#fff;color:#1a7a5e;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.preview-wrap{background:#e8e8e4;border-radius:10px;padding:10px;overflow-x:auto}
+.rx-paper{background:#fff;padding:18px;font-family:serif;font-size:11px;color:#222;border:1px solid #ccc;min-height:340px;position:relative;min-width:280px}
+.rx-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1a7a5e;padding-bottom:8px;margin-bottom:10px}
+.rx-clinic-name{font-size:22px;font-weight:700;color:#c00;font-family:serif}
+.rx-clinic-sub{font-size:8px;color:#555;max-width:160px;line-height:1.4}
+.rx-dr{text-align:right;font-size:9px;color:#222;line-height:1.6}
+.rx-dr strong{font-size:11px;color:#1a7a5e}
+.rx-patient-row{display:flex;gap:16px;font-size:10px;margin-bottom:8px;flex-wrap:wrap}
+.rx-vitals-table{float:right;margin-left:8px;border-collapse:collapse;font-size:9px;margin-bottom:6px}
+.rx-vitals-table th{background:#1a7a5e;color:#fff;padding:3px 8px;text-align:left}
+.rx-vitals-table td{border:1px solid #ccc;padding:2px 8px}
+.rx-body{font-size:10px;line-height:1.9;white-space:pre-wrap;clear:both}
+.rx-footer{border-top:1px solid #ccc;margin-top:16px;padding-top:6px;font-size:8px;color:#555;text-align:center}
+.watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:30px;color:rgba(26,122,94,0.07);font-weight:700;pointer-events:none;white-space:nowrap;z-index:0}
+.checkbox-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4faf8;border:1px solid #c8e6dc;border-radius:8px;margin-bottom:8px;font-size:12px;color:#444;cursor:pointer}
+.checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:#1a7a5e;cursor:pointer;flex-shrink:0}
+.saved-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#1a7a5e;opacity:0;transition:opacity 0.4s;margin-top:6px}
+.saved-badge.show{opacity:1}
+.preview-note{font-size:11px;color:#777;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>🏥 Dr. Prescription App</h1>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('input')">
+      <i class="ti ti-edit"></i> Patient Input
+    </button>
+    <button class="tab" onclick="showTab('preview')">
+      <i class="ti ti-eye"></i> Print Preview
+    </button>
+  </div>
+
+  <!-- INPUT TAB -->
+  <div id="tab-input">
+
+    <div class="card">
+      <div class="section-title"><i class="ti ti-user-circle"></i> Patient details</div>
+      <div class="field-row">
+        <label class="field-label">Patient name</label>
+        <input id="pname" placeholder="Enter full name" oninput="autoSave()">
+      </div>
+      <div class="field-two">
+        <div class="field-row">
+          <label class="field-label">Age</label>
+          <input id="page" type="number" placeholder="Years" oninput="autoSave()">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Gender</label>
+          <select id="pgender" onchange="autoSave()">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="ti ti-activity-heartbeat"></i> Vitals</div>
+      <div class="vitals-grid">
+        <div class="vital-box">
+          <span class="vital-icon">🫀</span>
+          <div class="vital-inner">
+            <label>BP (mmHg)</label>
+            <input id="vbp" placeholder="120/80" oninput="autoSave()">
+          </div>
+        </div>
+        <div class="vital-box">
+          <span class="vital-icon">❤️</span>
+          <div class="vital-inner">
+            <label>Pulse (bpm)</label>
+            <input id="vpulse" placeholder="72" oninput="autoSave()">
+          </div>
+        </div>
+        <div class="vital-box">
+          <span class="vital-icon">🩸</span>
+          <div class="vital-inner">
+            <label>Sugar (mg/dL)</label>
+            <input id="vsugar" placeholder="95" oninput="autoSave()">
+          </div>
+        </div>
+        <div class="vital-box">
+          <span class="vital-icon">⚖️</span>
+          <div class="vital-inner">
+            <label>Weight (kg)</label>
+            <input id="vweight" placeholder="65" oninput="autoSave()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="ti ti-pill"></i> Prescription &amp; advice</div>
+      <textarea id="prescription" placeholder="1. Tab. Paracetamol 650mg – TDS – 3 Days&#10;2. Advice: Bed rest recommended" oninput="autoSave()"></textarea>
+
+      <div style="margin-top:12px">
+        <div class="section-title" style="font-size:13px;margin-bottom:6px">
+          <i class="ti ti-printer"></i> Print options
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkHeader" checked onchange="autoSave()">
+          Include clinic letterhead (header &amp; footer)
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="updatePreview()">
+          <i class="ti ti-eye"></i> Update preview
+        </button>
+        <button class="btn btn-pdf" onclick="generatePDF()">
+          <i class="ti ti-file-type-pdf"></i> Generate PDF
+        </button>
+      </div>
+      <div style="text-align:center">
+        <span class="saved-badge" id="savedBadge">
+          <i class="ti ti-check"></i> Saved locally
+        </span>
+      </div>
+    </div>
+
+  </div><!-- end tab-input -->
+
+  <!-- PREVIEW TAB -->
+  <div id="tab-preview" style="display:none">
+    <div class="card">
+      <div class="section-title"><i class="ti ti-eye"></i> Print preview</div>
+      <div class="preview-note">
+        <i class="ti ti-info-circle"></i>
+        <span id="previewNoteText">With letterhead</span>
+      </div>
+      <div class="preview-wrap">
+        <div id="rxPaper" class="rx-paper"></div>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-pdf" onclick="generatePDF()">
+          <i class="ti ti-download"></i> Download PDF
+        </button>
+      </div>
+    </div>
+  </div><!-- end tab-preview -->
+
+</div><!-- end .app -->
+
+<script>
+// ── Tab switching ──────────────────────────────────────────────
+function showTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-input').style.display   = t === 'input'   ? '' : 'none';
+  document.getElementById('tab-preview').style.display = t === 'preview' ? '' : 'none';
+  document.querySelectorAll('.tab')[t === 'input' ? 0 : 1].classList.add('active');
+  if (t === 'preview') renderPreview();
+}
+
+// ── Collect form data ──────────────────────────────────────────
+function getData() {
+  return {
+    name:       document.getElementById('pname').value       || '—',
+    age:        document.getElementById('page').value        || '—',
+    gender:     document.getElementById('pgender').value,
+    bp:         document.getElementById('vbp').value         || '—',
+    pulse:      document.getElementById('vpulse').value      || '—',
+    sugar:      document.getElementById('vsugar').value      || '—',
+    weight:     document.getElementById('vweight').value     || '—',
+    rx:         document.getElementById('prescription').value || '',
+    withHeader: document.getElementById('chkHeader').checked
+  };
+}
+
+// ── Auto-save to localStorage ──────────────────────────────────
+function autoSave() {
+  const d = getData();
+  try { localStorage.setItem('rx_data', JSON.stringify(d)); } catch(e) {}
+  const b = document.getElementById('savedBadge');
+  b.classList.add('show');
+  clearTimeout(b._t);
+  b._t = setTimeout(() => b.classList.remove('show'), 2000);
+}
+
+// ── Load saved data on page open ───────────────────────────────
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem('rx_data');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    document.getElementById('pname').value        = (d.name   === '—' ? '' : d.name   || '');
+    document.getElementById('page').value         = (d.age    === '—' ? '' : d.age    || '');
+    document.getElementById('pgender').value      = d.gender  || 'Male';
+    document.getElementById('vbp').value          = (d.bp     === '—' ? '' : d.bp     || '');
+    document.getElementById('vpulse').value       = (d.pulse  === '—' ? '' : d.pulse  || '');
+    document.getElementById('vsugar').value       = (d.sugar  === '—' ? '' : d.sugar  || '');
+    document.getElementById('vweight').value      = (d.weight === '—' ? '' : d.weight || '');
+    document.getElementById('prescription').value = d.rx      || '';
+    document.getElementById('chkHeader').checked  = d.withHeader !== false;
+  } catch(e) {}
+}
+
+// ── Render prescription paper ──────────────────────────────────
+function renderPreview() {
+  const d = getData();
+  const note = document.getElementById('previewNoteText');
+  note.textContent = d.withHeader
+    ? 'With letterhead (header & footer)'
+    : 'Without letterhead (plain prescription)';
+
+  const date = new Date().toLocaleDateString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric'
+  });
+
+  const rxLines = d.rx.split('\n')
+    .filter(x => x.trim())
+    .map(l => `<div style="margin:3px 0">${l}</div>`)
+    .join('');
+
+  let html = '';
+
+  if (d.withHeader) {
+    html += `
+      <div class="rx-header">
+        <div>
+          <div class="rx-clinic-name">श्रीसिहाने</div>
+          <div style="font-size:9px;color:#1a7a5e;font-weight:700">Infection Prevention &amp; Control Clinic</div>
+          <div class="rx-clinic-sub">Certified Expert in Critical Care,<br>Nutrition &amp; Infectious Diseases<br>M.B.B.S, M.D</div>
+        </div>
+        <div class="rx-dr">
+          <strong>Dr. Ravikant Silame</strong><br>
+          MBBS, MD (Internal Medicine)<br>
+          Reg. No: 47760<br>
+          Date: ${date}
+        </div>
+      </div>`;
+  } else {
+    html += `<div style="text-align:right;font-size:9px;color:#555;margin-bottom:8px;border-bottom:1px solid #ddd;padding-bottom:6px">
+      Date: ${date}
+    </div>`;
+  }
+
+  html += `
+    <div class="rx-patient-row">
+      <span><b>Patient:</b> ${d.name}</span>
+      <span><b>Age:</b> ${d.age}</span>
+      <span><b>Gender:</b> ${d.gender}</span>
+    </div>
+    <table class="rx-vitals-table">
+      <tr><th colspan="2">Vitals</th></tr>
+      <tr><td>BP</td><td>${d.bp}</td></tr>
+      <tr><td>Pulse</td><td>${d.pulse}</td></tr>
+      <tr><td>Sugar</td><td>${d.sugar}</td></tr>
+      <tr><td>Weight</td><td>${d.weight}</td></tr>
+    </table>
+    <div class="rx-body">${rxLines || '<span style="color:#aaa">No prescription entered</span>'}</div>
+    <div style="clear:both"></div>
+    <div class="watermark">Infection Prevention &amp; Control</div>`;
+
+  if (d.withHeader) {
+    html += `<div class="rx-footer">
+      199, Badnoul Layout, Behind Forestak, Timber Showroom, Besa Soeety Nagar Square,
+      Naormala Road, Nagpur, Maharashtra - 440013<br>
+      M: 751166 M83 / 81327 44055 &nbsp;|&nbsp; Email: clinictreeaction@gmail.com
+    </div>`;
+  }
+
+  document.getElementById('rxPaper').innerHTML = html;
+}
+
+// ── Update preview and switch tab ─────────────────────────────
+function updatePreview() {
+  autoSave();
+  renderPreview();
+  showTab('preview');
+}
+
+// ── Generate printable PDF via browser print dialog ───────────
+function generatePDF() {
+  const d = getData();
+  autoSave();
+
+  const date = new Date().toLocaleDateString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric'
+  });
+
+  const rxLines = d.rx.split('\n')
+    .filter(x => x.trim())
+    .map(l => `<div style="margin:5px 0">${l}</div>`)
+    .join('');
+
+  let body = '';
+
+  if (d.withHeader) {
+    body += `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;
+                  border-bottom:2px solid #1a7a5e;padding-bottom:10px;margin-bottom:14px">
+        <div>
+          <div style="font-size:26px;font-weight:700;color:#c00;font-family:serif">श्रीसिहाने</div>
+          <div style="font-size:9px;color:#1a7a5e;font-weight:700">Infection Prevention &amp; Control Clinic</div>
+          <div style="font-size:8px;color:#555;max-width:200px;line-height:1.5">
+            Certified Expert in Critical Care, Nutrition &amp; Infectious Diseases<br>M.B.B.S, M.D
+          </div>
+        </div>
+        <div style="text-align:right;font-size:9px;line-height:1.7">
+          <strong style="font-size:12px;color:#1a7a5e">Dr. Ravikant Silame</strong><br>
+          MBBS, MD (Internal Medicine)<br>Reg. No: 47760<br>Date: ${date}
+        </div>
+      </div>`;
+  } else {
+    body += `<div style="text-align:right;font-size:9px;color:#555;
+                          margin-bottom:12px;border-bottom:1px solid #ddd;padding-bottom:6px">
+      Date: ${date}
+    </div>`;
+  }
+
+  body += `
+    <div style="display:flex;gap:20px;font-size:11px;margin-bottom:12px;flex-wrap:wrap">
+      <span><b>Patient:</b> ${d.name}</span>
+      <span><b>Age:</b> ${d.age}</span>
+      <span><b>Gender:</b> ${d.gender}</span>
+    </div>
+    <table style="float:right;margin-left:12px;border-collapse:collapse;font-size:9px;margin-bottom:10px">
+      <tr><th colspan="2" style="background:#1a7a5e;color:#fff;padding:3px 12px;text-align:left">Vitals</th></tr>
+      <tr><td style="border:1px solid #ccc;padding:3px 10px">BP</td>
+          <td style="border:1px solid #ccc;padding:3px 10px">${d.bp}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:3px 10px">Pulse</td>
+          <td style="border:1px solid #ccc;padding:3px 10px">${d.pulse}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:3px 10px">Sugar</td>
+          <td style="border:1px solid #ccc;padding:3px 10px">${d.sugar}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:3px 10px">Weight</td>
+          <td style="border:1px solid #ccc;padding:3px 10px">${d.weight}</td></tr>
+    </table>
+    <div style="font-size:11px;line-height:1.9;clear:both">${rxLines}</div>
+    <div style="clear:both"></div>`;
+
+  if (d.withHeader) {
+    body += `
+      <div style="border-top:1px solid #ccc;margin-top:30px;padding-top:7px;
+                  font-size:8px;color:#555;text-align:center">
+        199, Badnoul Layout, Behind Forestak, Timber Showroom, Besa Soeety Nagar Square,
+        Naormala Road, Nagpur, Maharashtra - 440013<br>
+        M: 751166 M83 / 81327 44055 &nbsp;|&nbsp; Email: clinictreeaction@gmail.com
+      </div>`;
+  }
+
+  const win = window.open('', '_blank', 'width=900,height=650');
+  win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Prescription - ${d.name}</title>
+  <style>
+    @media print { body { margin: 0; } }
+    .watermark {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%,-50%) rotate(-35deg);
+      font-size: 70px; color: rgba(26,122,94,0.06);
+      font-weight: 700; pointer-events: none; white-space: nowrap; z-index: 0;
+    }
+  </style>
+</head>
+<body style="font-family:serif;padding:36px 48px;max-width:720px;margin:0 auto;position:relative">
+  ${body}
+  <div class="watermark">Infection Prevention &amp; Control</div>
+  <script>window.onload = () => { window.print(); };<\/script>
+</body>
+</html>`);
+  win.document.close();
+}
+
+// ── Init ───────────────────────────────────────────────────────
+loadSaved();
+renderPreview();
+</script>
+</body>
+</html>
